@@ -18,21 +18,18 @@ const starsOf = (id) => state.course[id] || [0, 0, 0, 0];
 
 /** Tout ce qu'il faut savoir d'une unité : numéro, ouverte ou non, étoiles par leçon, leçons accessibles. */
 export function unitInfo(id) {
-  const i = UNITS.findIndex((u) => u.id === id), stars = starsOf(id);
-  const unlocked = i === 0 || starsOf(UNITS[i - 1].id)[3] > 0;
+  const i = UNITS.findIndex((u) => u.id === id), stars = starsOf(id), prev = UNITS[i - 1];
+  const unlocked = !prev || prev.level !== UNITS[i].level || starsOf(prev.id)[3] > 0; // 1re unité d'un niveau : toujours ouverte
   return { unit: UNITS[i], number: i + 1, unlocked, stars, done: stars.filter(Boolean).length, complete: stars[3] > 0,
     canOpen: (k) => unlocked && (k === 0 || stars[k - 1] > 0) };
 }
 
-/** Prochaine leçon à faire dans le parcours (null si tout est fini). */
+/** Prochaine leçon : on reste dans l'unité (puis le niveau) travaillée en dernier ; sinon une unité commencée ; sinon la première ouverte. */
 export function nextLesson() {
-  for (const u of UNITS) {
-    const info = unitInfo(u.id);
-    if (!info.unlocked) return null;
-    const k = info.stars.findIndex((s) => !s);
-    if (k >= 0) return { unit: u, lesson: k, info };
-  }
-  return null;
+  const open = UNITS.map((u) => unitInfo(u.id)).filter((i) => i.unlocked && !i.complete);
+  const last = UNITS.find((u) => u.id === state.lastUnit);
+  const info = open.find((i) => i.unit.id === last?.id) || open.find((i) => i.unit.level === last?.level) || open.find((i) => i.done) || open[0];
+  return info ? { unit: info.unit, lesson: info.stars.findIndex((s) => !s), info } : null;
 }
 
 /** Enregistre une leçon finie. Le bilan exige 80 % ; sinon 1 à 3 étoiles selon le score. */
@@ -40,7 +37,7 @@ export function completeLesson(id, k, pct) {
   const stars = (state.course[id] ||= [0, 0, 0, 0]), firstPass = !stars[3];
   const passed = k !== 3 || pct >= PASS;
   const earned = !passed ? 0 : pct >= 95 ? 3 : pct >= 80 ? 2 : 1;
-  stars[k] = Math.max(stars[k], earned); save();
+  stars[k] = Math.max(stars[k], earned); state.lastUnit = id; save();
   const i = UNITS.findIndex((u) => u.id === id);
   return { stars: earned, passed, unlocked: k === 3 && passed && firstPass ? UNITS[i + 1] || null : null };
 }
