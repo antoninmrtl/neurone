@@ -6,7 +6,7 @@ import { B1 } from "./english-b1.js";
 import { B2 } from "./english-b2.js";
 
 // Ordre des bases : les verbes arrivent au moment où on en a besoin
-const A2_ORDER = ["en13", "en14", "en19", "en15", "en16", "en20", "en21", "en22", "en17", "en18"];
+const A2_ORDER = ["en13", "en14", "en19", "en15", "en16", "en20", "en21", "en22", "en23", "en24", "en25", "en17", "en18"];
 const a2 = [...A2, ...A2_VERBS];
 
 export const ENGLISH = {
