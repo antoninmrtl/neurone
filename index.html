@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fr" data-tab="today">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Sécurité : la page ne charge du code et n'envoie des données qu'aux adresses listées ici. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HQYYH9BI1W5tdWf5/O7ZR1gXYBxoXsk6pY4tzQiozvY=' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://rsms.me; font-src 'self' https://rsms.me; img-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Neurone">
+<meta name="theme-color" content="#f2f2f7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<title>Neurone</title>
+<script>var a=localStorage.getItem("neurone-appearance")||"auto";if(a==="dark"||(a==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.dark="1";</script>
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/tabs.css">
+<link rel="stylesheet" href="styles/lesson.css">
+<!-- Icônes : Lucide (licence ISC) ; confettis : canvas-confetti (licence ISC) ; police : Inter (licence OFL) -->
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" integrity="sha384-ieG+IKD0d/ZPXyCBTMVAbqsQdns8QGJR/e26WMw7M4fkaI/rHcS/YIoi+ah9WGge" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.js" integrity="sha384-/Ko/tqVwPYurnBe+Mj8WWw+39WmyOZn/kU+neqXn4hRxGI575k07mB/hIekAT51+" crossorigin="anonymous" defer></script>
+<link rel="preconnect" href="https://rsms.me/">
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+</head>
+<body>
+<div class="compact-bar" id="compact-bar" aria-hidden="true"></div>
+
+<!-- AUJOURD'HUI -->
+<section id="tab-today">
+  <header class="page">
+    <div><div class="eyebrow" id="today-date"></div><h1>Aujourd'hui</h1></div>
+    <div class="streak" id="streak" aria-label="Série"></div>
+  </header>
+  <div class="card">
+    <div class="hero">
+      <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+        <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5856d6"/><stop offset="1" stop-color="#0a84ff"/></linearGradient></defs>
+        <circle class="track" cx="60" cy="60" r="50"/><circle class="val" id="ring-val" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+      </svg>
+      <div class="grow">
+        <div class="hero-title" id="hero-title"></div>
+        <div class="hero-num" id="hero-num"></div>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-block" id="start-btn" type="button"></button>
+  </div>
+  <div class="card">
+    <div class="week-head"><span>Cette semaine</span><small id="best"></small></div>
+    <div class="week" id="week"></div>
+  </div>
+  <h2 class="section-title">Ta progression</h2>
+  <div class="tiles">
+    <div class="tile"><b id="st-learned">0</b><span>appris</span></div>
+    <div class="tile"><b id="st-due">0</b><span>à revoir</span></div>
+    <div class="tile"><b id="st-master">0</b><span>maîtrisés</span></div>
+  </div>
+  <h2 class="section-title">Entraînement libre</h2>
+  <div class="card list">
+    <button class="list-row" data-drill="listen" type="button"><span class="ico" style="background:#0a84ff"><i data-lucide="headphones"></i></span><span class="grow"><div class="t">Écoute</div><div class="s">Les mots à l'oral</div></span><i data-lucide="chevron-right" class="chev"></i></button>
+    <button class="list-row" data-drill="write" type="button"><span class="ico" style="background:#ff9500"><i data-lucide="pencil-line"></i></span><span class="grow"><div class="t">Écriture</div><div class="s">Écrire en anglais</div></span><i data-lucide="chevron-right" class="chev"></i></button>
+    <button class="list-row" data-drill="grammar" type="button"><span class="ico" style="background:#af52de"><i data-lucide="graduation-cap"></i></span><span class="grow"><div class="t">Grammaire</div><div class="s">Pièges des francophones</div></span><i data-lucide="chevron-right" class="chev"></i></button>
+    <button class="list-row" data-drill="errors" type="button"><span class="ico" style="background:#ff3b30"><i data-lucide="target"></i></span><span class="grow"><div class="t">Mes erreurs</div><div class="s">Les mots que tu rates</div></span><i data-lucide="chevron-right" class="chev"></i></button>
+  </div>
+</section>
+
+<!-- MOTS -->
+<section id="tab-words" class="hidden">
+  <header class="page">
+    <div><div class="eyebrow">Anglais</div><h1>Mots</h1></div>
+    <button class="btn-round" id="add-word" type="button" aria-label="Ajouter un mot"><i data-lucide="plus"></i></button>
+  </header>
+  <div class="search"><i data-lucide="search"></i><input id="word-search" type="search" placeholder="Rechercher" autocomplete="off" enterkeyhint="search"></div>
+  <div class="chips" id="cat-chips"></div>
+  <div class="legend"><span><i class="lvl"></i>Nouveau</span><span><i class="lvl l1"></i>Débuté</span><span><i class="lvl l2"></i>En cours</span><span><i class="lvl l3"></i>Maîtrisé</span></div>
+  <div class="card list word-list" id="word-list"></div>
+  <div class="more"><button class="btn btn-secondary" id="gen-words" type="button"><i data-lucide="sparkles"></i>Plus de mots avec l'IA</button></div>
+</section>
+
+<!-- PARLER -->
+<section id="tab-talk" class="hidden">
+  <header class="page">
+    <div><div class="eyebrow">Conversation</div><h1>Parler</h1></div>
+    <button class="btn-round" id="new-chat" type="button" aria-label="Nouvelle conversation"><i data-lucide="square-pen"></i></button>
+  </header>
+  <div id="talk-nokey" class="card empty hidden">
+    <div class="big-ico"><i data-lucide="key-round"></i></div>
+    <h2>Une clé gratuite suffit</h2>
+    <p>Pour discuter avec l'IA, ajoute ta clé Gemini dans Réglages. C'est la même que pour Carrés.</p>
+    <button class="btn btn-primary" type="button" data-go="settings">Ouvrir les Réglages</button>
+  </div>
+  <div id="talk-empty" class="card empty hidden">
+    <div class="big-ico"><i data-lucide="messages-square"></i></div>
+    <h2>Parle en anglais</h2>
+    <p>Écris comme tu peux : l'IA te répond et corrige tes fautes. Astuce : le micro du clavier te permet de parler.</p>
+    <div class="chips wrap" id="topics" style="justify-content:center"></div>
+  </div>
+  <div class="chat" id="chat"></div>
+  <form class="composer" id="composer" autocomplete="off">
+    <textarea id="msg" rows="1" placeholder="Écris en anglais…" maxlength="600" enterkeyhint="send"></textarea>
+    <button class="btn btn-icon" id="send" type="submit" aria-label="Envoyer"><i data-lucide="arrow-up"></i></button>
+  </form>
+</section>
+
+<!-- RÉGLAGES -->
+<section id="tab-settings" class="hidden">
+  <header class="page"><div><div class="eyebrow">Neurone</div><h1>Réglages</h1></div></header>
+  <h2 class="section-title">Apprentissage</h2>
+  <div class="card list">
+    <div class="set-block"><div class="t">Nouveaux mots par jour</div><div class="seg" id="seg-new"><button type="button" data-v="3">3</button><button type="button" data-v="5">5</button><button type="button" data-v="8">8</button><button type="button" data-v="10">10</button></div></div>
+    <div class="set-block"><div class="t">Accent</div><div class="seg" id="seg-accent"><button type="button" data-v="en-US">Américain</button><button type="button" data-v="en-GB">Britannique</button></div></div>
+    <div class="set-row"><span>Voix plus lente</span><input type="checkbox" class="switch" id="set-slow"></div>
+    <div class="set-row"><span>Lecture automatique</span><input type="checkbox" class="switch" id="set-auto"></div>
+    <div class="set-row"><button class="btn btn-ghost" id="test-voice" type="button" style="padding:0"><i data-lucide="volume-2"></i>Tester la voix</button></div>
+  </div>
+  <h2 class="section-title">Apparence</h2>
+  <div class="card"><div class="seg" id="seg-look"><button type="button" data-v="auto">Auto</button><button type="button" data-v="light">Clair</button><button type="button" data-v="dark">Sombre</button></div></div>
+  <h2 class="section-title">Intelligence artificielle</h2>
+  <div class="card">
+    <label class="field" for="gemini-key">Clé Gemini (gratuite)</label>
+    <input id="gemini-key" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…">
+    <div class="btn-row" style="margin-top:12px"><button class="btn btn-primary" id="save-key" type="button">Enregistrer</button><button class="btn btn-danger" id="clear-key" type="button">Effacer</button></div>
+  </div>
+  <p class="note">La clé reste sur ce téléphone et n'est jamais exportée. Pour en créer une : <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a>.</p>
+  <h2 class="section-title">Mes données</h2>
+  <div class="card list">
+    <button class="list-row" id="export" type="button"><span class="ico" style="background:#34c759"><i data-lucide="download"></i></span><span class="grow t">Exporter une sauvegarde</span></button>
+    <button class="list-row" id="import" type="button"><span class="ico" style="background:#0a84ff"><i data-lucide="upload"></i></span><span class="grow t">Importer une sauvegarde</span></button>
+    <button class="list-row" id="reset" type="button"><span class="ico" style="background:#ff3b30"><i data-lucide="trash-2"></i></span><span class="grow t" style="color:var(--red-text)">Tout effacer</span></button>
+  </div>
+  <input type="file" accept="application/json,.json" id="import-file" class="file-in">
+  <p class="note" id="version"></p>
+</section>
+
+<nav id="nav" aria-label="Onglets">
+  <button type="button" data-tab="today" class="active"><i data-lucide="flame"></i>Aujourd'hui<span class="badge hidden" id="today-badge"></span></button>
+  <button type="button" data-tab="words"><i data-lucide="book-open"></i>Mots</button>
+  <button type="button" data-tab="talk"><i data-lucide="message-circle"></i>Parler</button>
+  <button type="button" data-tab="settings"><i data-lucide="settings"></i>Réglages</button>
+</nav>
+
+<div class="lesson hidden" id="lesson" role="dialog" aria-modal="true" aria-label="Session">
+  <div class="lesson-top">
+    <button class="btn btn-icon" id="lesson-close" type="button" aria-label="Fermer"><i data-lucide="x"></i></button>
+    <div class="bar"><i id="lesson-bar"></i></div>
+    <span class="lesson-count" id="lesson-count"></span>
+  </div>
+  <div class="lesson-body" id="lesson-body"></div>
+  <div class="lesson-foot" id="lesson-foot"></div>
+</div>
+
+<div class="dim" id="dim"></div>
+<div class="sheet hidden" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
