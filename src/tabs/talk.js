@@ -5,6 +5,7 @@ import { askGemini } from "../core/gemini.js";
 import { speak } from "../core/speech.js";
 import { addWord, hasWord } from "../core/memory.js";
 import { clean, wordRe } from "../core/util.js";
+import { nextLesson } from "../core/course.js";
 
 const TOPICS = [
   ["sun", "Ma journée", "Let's talk about my day."],
@@ -39,8 +40,10 @@ export function renderTalk() {
   $("#talk-empty").classList.toggle("hidden", !hasKey || !empty || waiting);
   $("#composer").classList.toggle("hidden", !hasKey);
   $("#new-chat").classList.toggle("hidden", empty);
-  $("#topics").innerHTML = TOPICS.map(([icon, l], n) => `<button class="chip" type="button" data-topic="${n}">${ic(icon)}${esc(l)}</button>`).join("");
-  $$("#topics [data-topic]").forEach((b) => (b.onclick = () => send(TOPICS[b.dataset.topic][2])));
+  const n = nextLesson(), topics = n ? [[n.unit.icon, `Unité ${n.info.number} : ${n.unit.title}`, n.unit.talk], ...TOPICS] : TOPICS;
+  $("#topics").innerHTML = topics.map(([icon, l], i) => `<button class="chip" type="button" data-topic="${i}">${ic(icon)}${esc(l)}</button>`).join("");
+  $$("#topics [data-topic]").forEach((b) => (b.onclick = () => send(topics[b.dataset.topic][2], true)));
+  $("#new-chat").disabled = waiting;
   $("#chat").innerHTML = state.chat.map((m, i) => m.role === "user"
     ? `<div class="bubble me">${esc(m.text)}</div>` + (state.chat[i + 1] && !m.topic ? fixHtml(state.chat[i + 1].corr || []) : "")
     : `<div class="bubble ai">${sayBtn(m.text)}${esc(m.text)}</div>` + (m.mots?.length ? wordsHtml(m, i) : "")).join("")
@@ -55,10 +58,12 @@ export function renderTalk() {
 }
 const toBottom = () => window.scrollTo(0, document.body.scrollHeight);
 
-async function send(text) {
+/** Lance une conversation sur un sujet donné (depuis une unité du parcours). */
+export function startTalk(prompt) { if (state.settings.geminiKey) send(prompt, true); }
+
+async function send(text, topic = false) {
   text = clean(text, 600);
   if (!text || waiting) return;
-  const topic = TOPICS.some((t) => t[2] === text);
   state.chat.push({ role: "user", text, topic: topic || undefined });
   waiting = true; save(); renderTalk(); toBottom();
   try {
@@ -71,7 +76,7 @@ async function send(text) {
     state.chat = state.chat.slice(-60);
     if (state.settings.autoSpeak) speak(state.chat.at(-1).text);
   } catch (e) {
-    state.chat.pop(); if (!topic) $("#msg").value = text;
+    state.chat.pop(); if (!topic && !msg.value.trim()) { msg.value = text; autosize(); }
     toast(e.userMessage || "Erreur inattendue. Réessaie.", "triangle-alert");
   }
   waiting = false; save(); renderTalk(); toBottom();
@@ -83,6 +88,7 @@ msg.oninput = autosize;
 msg.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#composer").requestSubmit(); } };
 $("#composer").onsubmit = (e) => { e.preventDefault(); const t = msg.value; if (!t.trim()) return; msg.value = ""; autosize(); send(t); };
 $("#new-chat").onclick = () => {
+  if (waiting) return;
   const old = state.chat; state.chat = []; save(); renderTalk();
   toast("Nouvelle conversation", "square-pen", () => { state.chat = old; save(); renderTalk(); });
 };

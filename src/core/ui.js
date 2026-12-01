@@ -11,10 +11,12 @@ export const sayBtn = (text, label = "Écouter") => `<button class="say" type="b
 // Tout élément [data-say] lit son texte à voix haute ([data-slow] : lentement)
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-say]"); if (b) speak(b.dataset.say, !!b.dataset.slow); });
 
-/** Redessine l'onglet visible (branché par main.js). */
-let renderer = () => {};
+/** Redessine l'onglet visible et change d'onglet (branchés par main.js). */
+let renderer = () => {}, navigator_ = () => {};
 export const setRenderer = (fn) => { renderer = fn; };
+export const setNavigator = (fn) => { navigator_ = fn; };
 export const refresh = () => renderer();
+export const navigate = (tab) => navigator_(tab);
 
 export function toast(msg, icon = "check", undo = null) {
   const t = $("#toast");

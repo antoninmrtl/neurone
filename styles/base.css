@@ -2,7 +2,7 @@
    séparateurs décalés, dégradé de teinte par onglet, barre d'onglets flottante, feuilles). */
 :root {
   --bg: #f2f2f7; --card: #fff; --card2: #f2f2f7; --fg: #000; --muted: rgba(118,118,128,.12); --muted-fg: #6c6c70;
-  --sep: rgba(60,60,67,.22); --blue: #0071e3; --blue-text: #0066cc; --green: #34c759; --green-text: #248a3d;
+  --sep: rgba(60,60,67,.22); --blue: #0071e3; --blue-fill: #0071e3; --blue-text: #005bb8; --green: #34c759; --green-text: #1f7a37;
   --red: #ff3b30; --red-text: #d70015; --orange: #ff9500; --purple: #af52de; --indigo: #5856d6; --pink: #ff2d55; --teal: #30b0c7;
   --spring: cubic-bezier(.32,1.4,.6,1);
   --wash-a: rgba(88,86,214,.28); --wash-b: rgba(0,122,255,.22);
@@ -72,7 +72,7 @@ html[data-dark] .list-row > .chev { color: #5a5a5e; }
   font-size: 17px; font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; transition: transform .3s var(--spring), opacity .15s; }
 .btn:active { transform: scale(.95); opacity: .8; }
 .btn:disabled { opacity: .4; pointer-events: none; }
-.btn-primary { background: var(--blue); color: #fff; }
+.btn-primary { background: var(--blue-fill); color: #fff; }
 .btn-secondary { background: var(--muted); color: var(--blue-text); }
 .btn-ghost { background: transparent; color: var(--blue-text); }
 .btn-danger { background: var(--muted); color: var(--red-text); }
@@ -95,7 +95,7 @@ html[data-dark] .search input { background: var(--card); }
 
 /* Contrôle segmenté */
 .seg { display: flex; background: var(--muted); border-radius: 12px; padding: 2px; }
-.seg button { flex: 1; height: 40px; border: 0; background: none; border-radius: 10px; font-size: 15px; font-weight: 500; cursor: pointer; padding: 0 4px; }
+.seg button { flex: 1; height: 44px; border: 0; background: none; border-radius: 10px; font-size: 15px; font-weight: 500; cursor: pointer; padding: 0 4px; }
 .seg button.on { background: var(--card); font-weight: 600; box-shadow: 0 3px 8px rgba(0,0,0,.12), 0 3px 1px rgba(0,0,0,.04); }
 html[data-dark] .seg button.on { background: #636366; }
 
@@ -112,9 +112,10 @@ html[data-dark] .seg button.on { background: #636366; }
 .chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 12px; padding: 0 16px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
 .chips.wrap { flex-wrap: wrap; overflow: visible; margin: 0 0 12px; padding: 0; }
-.chip { flex-shrink: 0; height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--card); font-size: 15px; font-weight: 500; cursor: pointer;
+.chip { position: relative; flex-shrink: 0; height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--card); font-size: 15px; font-weight: 500; cursor: pointer;
   display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-.chip.on { background: var(--blue); color: #fff; }
+.chip.on { background: var(--blue-fill); color: #fff; }
+.chip::after { content: ""; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; } /* zone tactile de 44 px */
 .chip svg.lucide { width: 16px; height: 16px; }
 
 /* Barre d'onglets flottante iOS 26 */
@@ -124,8 +125,8 @@ nav { position: fixed; z-index: 10; left: 50%; bottom: calc(env(safe-area-inset-
   box-shadow: inset 0 .5px 0 rgba(255,255,255,.9), 0 0 0 .5px rgba(0,0,0,.06), 0 10px 30px -8px rgba(0,0,0,.2);
   transition: transform .5s var(--spring), opacity .3s; }
 nav.away, body.typing nav { transform: translate(-50%, 140%); opacity: 0; pointer-events: none; }
-nav button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; cursor: pointer;
-  border-radius: 999px; padding: 7px 2px; color: #1c1c1e; font-size: 11px; font-weight: 600; letter-spacing: 0; position: relative; transition: background .3s, color .2s; }
+nav button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; cursor: pointer;
+  border-radius: 999px; padding: 7px 0; color: #1c1c1e; font-size: 10.5px; letter-spacing: -.2px; white-space: nowrap; font-weight: 600; letter-spacing: 0; position: relative; transition: background .3s, color .2s; }
 nav button svg.lucide { width: 22px; height: 22px; }
 nav button.active { color: var(--blue-text); background: rgba(118,118,128,.14); }
 nav .badge { position: absolute; top: 4px; left: calc(50% + 7px); width: 9px; height: 9px; border-radius: 50%; background: var(--red); }
@@ -146,7 +147,7 @@ html[data-dark] .sheet { background: #1c1c1e; }
 html[data-dark] .sheet-head { background: #1c1c1e; }
 .sheet-head::before { content: ""; position: absolute; top: 6px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: rgba(60,60,67,.3); }
 .sheet-head b { font-size: 17px; flex: 1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sheet-head .btn { padding: 0 10px; min-width: 70px; }
+.sheet-head .btn, .sheet-head > span { padding: 0 10px; width: 84px; flex-shrink: 0; }
 .sheet .group { background: var(--card2); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; }
 html[data-dark] .sheet input, html[data-dark] .sheet textarea { background: var(--card2); }
 .big-word { font-size: 34px; font-weight: 700; letter-spacing: -.8px; line-height: 1.1; overflow-wrap: anywhere; }

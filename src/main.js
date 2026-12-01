@@ -1,14 +1,16 @@
 // Point d'entrée : navigation entre onglets, barre de titre au défilement, retour arrière, mises à jour.
-import { $, $$, icons, setRenderer, closeSheet, sheetOpen } from "./core/ui.js";
+import { $, $$, icons, setRenderer, setNavigator, closeSheet, sheetOpen } from "./core/ui.js";
 import { dayDone } from "./core/memory.js";
 import { lessonOpen, closeLesson } from "./lesson/player.js";
 import { renderToday } from "./tabs/today.js";
+import { renderPath } from "./tabs/path.js";
 import { renderWords } from "./tabs/words.js";
 import { renderTalk } from "./tabs/talk.js";
 import { renderSettings, applyLook } from "./tabs/settings.js";
 
 const TABS = {
   today: { title: "Aujourd'hui", render: renderToday },
+  path: { title: "Parcours", render: renderPath },
   words: { title: "Mots", render: renderWords },
   talk: { title: "Parler", render: renderTalk },
   settings: { title: "Réglages", render: renderSettings },
@@ -31,6 +33,7 @@ function go(name) {
   if (name === "talk") requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight));
 }
 $$("nav button").forEach((b) => (b.onclick = () => go(b.dataset.tab)));
+setNavigator(go);
 document.addEventListener("click", (e) => { const g = e.target.closest("[data-go]"); if (g) go(g.dataset.go); });
 
 // Petite barre de titre floutée + barre d'onglets qui se cache en descendant

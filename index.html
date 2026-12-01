@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Sécurité : la page ne charge du code et n'envoie des données qu'aux adresses listées ici. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HQYYH9BI1W5tdWf5/O7ZR1gXYBxoXsk6pY4tzQiozvY=' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://rsms.me; font-src 'self' https://rsms.me; img-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lvm+IJLDyleb5Nj7nTvriFKqSaW7LfEmJquq+Ek8aqw=' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://rsms.me; font-src 'self' https://rsms.me; img-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Neurone">
-<meta name="theme-color" content="#f2f2f7">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
 <title>Neurone</title>
-<script>var a=localStorage.getItem("neurone-appearance")||"auto";if(a==="dark"||(a==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.dark="1";</script>
+<script>var a=localStorage.getItem("neurone-appearance")||"dark";if(a==="dark"||(a==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.dark="1";</script>
 <link rel="stylesheet" href="styles/base.css">
 <link rel="stylesheet" href="styles/tabs.css">
 <link rel="stylesheet" href="styles/lesson.css">
@@ -36,16 +36,25 @@
   </header>
   <div class="card">
     <div class="hero">
-      <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
-        <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5856d6"/><stop offset="1" stop-color="#0a84ff"/></linearGradient></defs>
-        <circle class="track" cx="60" cy="60" r="50"/><circle class="val" id="ring-val" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
-      </svg>
+      <div class="ring-box">
+        <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+          <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5856d6"/><stop offset="1" stop-color="#0a84ff"/></linearGradient></defs>
+          <circle class="track" cx="60" cy="60" r="50"/><circle class="val" id="ring-val" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+        </svg>
+        <span class="ring-num" id="ring-num"></span>
+      </div>
       <div class="grow">
+        <div class="hero-unit" id="hero-unit"></div>
         <div class="hero-title" id="hero-title"></div>
         <div class="hero-num" id="hero-num"></div>
       </div>
     </div>
     <button class="btn btn-primary btn-block" id="start-btn" type="button"></button>
+  </div>
+  <div class="card review">
+    <span class="ico" style="background:#ff9500"><i data-lucide="rotate-ccw"></i></span>
+    <span class="grow"><div class="t">Révisions</div><div class="s" id="review-sub"></div></span>
+    <button class="btn btn-secondary" id="review-btn" type="button">Réviser</button>
   </div>
   <div class="card">
     <div class="week-head"><span>Cette semaine</span><small id="best"></small></div>
@@ -53,9 +62,9 @@
   </div>
   <h2 class="section-title">Ta progression</h2>
   <div class="tiles">
-    <div class="tile"><b id="st-learned">0</b><span>appris</span></div>
-    <div class="tile"><b id="st-due">0</b><span>à revoir</span></div>
+    <div class="tile"><b id="st-learned">0</b><span>mots appris</span></div>
     <div class="tile"><b id="st-master">0</b><span>maîtrisés</span></div>
+    <div class="tile"><b id="st-units">0</b><span>unités</span></div>
   </div>
   <h2 class="section-title">Entraînement libre</h2>
   <div class="card list">
@@ -64,6 +73,12 @@
     <button class="list-row" data-drill="grammar" type="button"><span class="ico" style="background:#af52de"><i data-lucide="graduation-cap"></i></span><span class="grow"><div class="t">Grammaire</div><div class="s">Pièges des francophones</div></span><i data-lucide="chevron-right" class="chev"></i></button>
     <button class="list-row" data-drill="errors" type="button"><span class="ico" style="background:#ff3b30"><i data-lucide="target"></i></span><span class="grow"><div class="t">Mes erreurs</div><div class="s">Les mots que tu rates</div></span><i data-lucide="chevron-right" class="chev"></i></button>
   </div>
+</section>
+
+<!-- PARCOURS -->
+<section id="tab-path" class="hidden">
+  <header class="page"><div><div class="eyebrow">Anglais</div><h1>Parcours</h1></div></header>
+  <div id="path"></div>
 </section>
 
 <!-- MOTS -->
@@ -109,7 +124,6 @@
   <header class="page"><div><div class="eyebrow">Neurone</div><h1>Réglages</h1></div></header>
   <h2 class="section-title">Apprentissage</h2>
   <div class="card list">
-    <div class="set-block"><div class="t">Nouveaux mots par jour</div><div class="seg" id="seg-new"><button type="button" data-v="3">3</button><button type="button" data-v="5">5</button><button type="button" data-v="8">8</button><button type="button" data-v="10">10</button></div></div>
     <div class="set-block"><div class="t">Accent</div><div class="seg" id="seg-accent"><button type="button" data-v="en-US">Américain</button><button type="button" data-v="en-GB">Britannique</button></div></div>
     <div class="set-row"><span>Voix plus lente</span><input type="checkbox" class="switch" id="set-slow"></div>
     <div class="set-row"><span>Lecture automatique</span><input type="checkbox" class="switch" id="set-auto"></div>
@@ -135,7 +149,8 @@
 </section>
 
 <nav id="nav" aria-label="Onglets">
-  <button type="button" data-tab="today" class="active"><i data-lucide="flame"></i>Aujourd'hui<span class="badge hidden" id="today-badge"></span></button>
+  <button type="button" data-tab="today" class="active"><i data-lucide="flame"></i>Accueil<span class="badge hidden" id="today-badge"></span></button>
+  <button type="button" data-tab="path"><i data-lucide="map"></i>Parcours</button>
   <button type="button" data-tab="words"><i data-lucide="book-open"></i>Mots</button>
   <button type="button" data-tab="talk"><i data-lucide="message-circle"></i>Parler</button>
   <button type="button" data-tab="settings"><i data-lucide="settings"></i>Réglages</button>

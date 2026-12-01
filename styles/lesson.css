@@ -19,10 +19,10 @@
 .lesson-foot.ko .fb > svg.lucide, .lesson-foot.ko .fb-t { color: var(--red-text); }
 .fb-t { font-size: 20px; font-weight: 700; letter-spacing: -.3px; }
 .fb-d { font-size: 15px; margin-top: 2px; overflow-wrap: anywhere; }
-.lesson-foot.ok .btn-primary { background: #248a3d; }
+.lesson-foot.ok .btn-primary { background: #1f7a37; }
 .lesson-foot.ko .btn-primary { background: #d70015; }
 html[data-dark] .lesson-foot.ok .btn-primary { background: #30d158; color: #000; }
-html[data-dark] .lesson-foot.ko .btn-primary { background: #ff453a; }
+html[data-dark] .lesson-foot.ko .btn-primary { background: #d70015; }
 .q-label { font-size: 15px; font-weight: 600; color: var(--muted-fg); margin: 0 4px 10px; display: flex; align-items: center; gap: 6px; }
 .q-label svg.lucide { width: 18px; height: 18px; }
 .q-big { font-size: 30px; font-weight: 700; letter-spacing: -.6px; line-height: 1.15; margin: 0 4px 22px; overflow-wrap: anywhere; display: flex; align-items: center; gap: 10px; }
@@ -60,3 +60,9 @@ html[data-dark] .tag { color: #9f9dff; }
 .end p { color: var(--muted-fg); margin: 0 0 22px; }
 .end .tiles .tile { text-align: left; }
 
+.rule { margin: 4px 0 16px; padding-left: 20px; font-size: 17px; }
+.rule li + li { margin-top: 8px; }
+.intro .ex + .ex { margin-top: 12px; }
+.stars.big { justify-content: center; gap: 6px; margin: 4px 0 16px; }
+.stars.big svg.lucide { width: 44px; height: 44px; }
+.end .medal.fail { background: linear-gradient(135deg, #8e8e93, #636366); box-shadow: none; }

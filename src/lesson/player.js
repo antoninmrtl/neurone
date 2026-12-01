@@ -1,21 +1,22 @@
 // Déroulé d'une session plein écran : question → réponse → correction → suivante → écran de fin.
-// Interface : startLesson(kind), closeLesson(fromBack), lessonOpen().
+// Interface : startLesson(spec) (voir plan.js), closeLesson(fromBack), lessonOpen().
 import { $, $$, esc, ic, icons, sayBtn, toast, refresh } from "../core/ui.js";
 import { speak, stopSpeaking } from "../core/speech.js";
 import { state } from "../core/store.js";
-import { word, grade, markSeen, markKnown, markMistake, recordAnswer, recordSession, streak } from "../core/memory.js";
+import { word, grade, markSeen, markKnown, recordAnswer, recordSession, streak } from "../core/memory.js";
+import { completeLesson, LESSONS } from "../core/course.js";
 import { norm, pick, editDistance, plural } from "../core/util.js";
 import { planSession } from "./plan.js";
 import { renderExercise } from "./exercises.js";
-import { GRAMMAR } from "../data/en-grammar.js";
 
 let L = null; // session en cours
 export const lessonOpen = () => !!L;
+const EMPTY = { review: "Rien à revoir aujourd'hui", errors: "Aucune erreur à retravailler pour l'instant", grammar: "Termine d'abord une leçon de grammaire" };
 
-export function startLesson(kind) {
-  const steps = planSession(kind);
-  if (!steps?.length) return toast(kind === "errors" ? "Aucune erreur à retravailler pour l'instant" : "Fais d'abord une session du jour", "info");
-  L = { kind, steps, i: 0, right: 0, answered: 0, news: 0, graded: new Set(), requeued: new Set() };
+export function startLesson(spec) {
+  const steps = planSession(spec);
+  if (!steps?.length) return toast(EMPTY[spec.drill || spec.kind] || "Fais d'abord une leçon du parcours", "info");
+  L = { spec, steps, i: 0, right: 0, scored: 0, news: 0 };
   $("#lesson").classList.remove("hidden"); document.body.classList.add("lesson-open");
   history.pushState({ lesson: 1 }, "");
   show();
@@ -23,7 +24,7 @@ export function startLesson(kind) {
 export function closeLesson(fromBack = false) {
   if (!L) return;
   $("#lesson").classList.add("hidden"); document.body.classList.remove("lesson-open"); stopSpeaking();
-  if (L.answered && !L.finished) toast("Progrès enregistré");
+  if (L.scored && !L.finished) toast("Progrès enregistré");
   L = null; refresh();
   if (!fromBack && history.state?.lesson) history.back();
 }
@@ -33,12 +34,13 @@ function show() {
   const s = L.steps[L.i], w = s.id ? word(s.id) : null;
   if (s.id && !w) return next(); // mot retiré entre-temps
   const ex = renderExercise(s, w), body = $("#lesson-body"), foot = $("#lesson-foot");
-  L.done = false; foot.className = "lesson-foot"; body.scrollTop = 0;
+  L.done = false; L.why = ex.why; foot.className = "lesson-foot"; body.scrollTop = 0;
   $("#lesson-bar").style.width = (L.i / L.steps.length) * 100 + "%";
   $("#lesson-count").textContent = `${L.i + 1}/${L.steps.length}`;
   body.innerHTML = ex.html; foot.innerHTML = "";
   if (ex.speakNow && (ex.forceSpeak || state.settings.autoSpeak)) speak(ex.speakNow);
   if (s.type === "intro") introButtons(w);
+  else if (s.type === "rule") { foot.innerHTML = `<button class="btn btn-primary btn-block" id="next" type="button">J'ai compris</button>`; $("#next").onclick = next; }
   else if (ex.typed) typedAnswer(s, w);
   else $$(".opt", body).forEach((b) => (b.onclick = () => choose(b, ex.answer, w)));
   icons();
@@ -70,17 +72,15 @@ function typedAnswer(s, w) {
 }
 
 function answer(ok, w, note = "") {
-  const s = L.steps[L.i]; L.done = true; L.answered++; if (ok) L.right++;
+  const s = L.steps[L.i]; L.done = true;
+  if (!s.retry) { L.scored++; if (ok) L.right++; } // le score ne compte que le premier essai
   recordAnswer(ok);
-  if (w && L.kind === "daily" && !s.practice && !L.graded.has(w.id)) { L.graded.add(w.id); grade(w.id, ok ? 1 : 0); }
-  else if (w && !ok) markMistake(w.id);
-  if (!ok && !L.requeued.has(L.i)) { // on repose la question (en plus facile) à la fin
-    L.requeued.add(L.steps.length);
+  if (w) grade(w.id, ok);
+  if (!ok && !s.retry) { // on repose la question (en plus facile) à la fin
     const easier = { "listen-write": "listen", write: "fr-en" }[s.type] || s.type;
-    L.steps.push(s.type === "grammar" ? { type: "grammar", g: s.g } : { type: easier, id: s.id, practice: true });
+    L.steps.push({ ...s, type: easier, opts: undefined, retry: true });
   }
-  const detail = s.type === "grammar" ? esc(GRAMMAR[s.g][3]) + (ok ? "" : `<br>Réponse : <b>${esc(GRAMMAR[s.g][1])}</b>`)
-    : (note ? esc(note) + "<br>" : "") + `<b>${esc(w.en)}</b> = ${esc(w.fr)}`;
+  const q = s.q, detail = q ? esc(L.why) + (ok ? "" : `<br>Réponse : <b>${esc(q[1])}</b>`) : (note ? esc(note) + "<br>" : "") + `<b>${esc(w.en)}</b> = ${esc(w.fr)}`;
   const foot = $("#lesson-foot");
   foot.className = "lesson-foot " + (ok ? "ok" : "ko");
   foot.innerHTML = `<div class="fb">${ic(ok ? "circle-check" : "circle-x")}<div class="grow"><div class="fb-t">${ok ? pick(["Bravo !", "Exact !", "Parfait !", "Bien joué !"]) : "Pas tout à fait"}</div>
@@ -90,17 +90,28 @@ function answer(ok, w, note = "") {
 }
 function next() { L.i++; if (L.i < L.steps.length) show(); else finish(); }
 
+const starRow = (n) => `<div class="stars big">${[1, 2, 3].map((i) => ic("star", i <= n ? "on" : "")).join("")}</div>`;
 function finish() {
   const before = streak(); recordSession(); L.finished = true;
-  const days = streak(), pct = L.answered ? Math.round((L.right / L.answered) * 100) : 100;
+  const days = streak(), pct = L.scored ? Math.round((L.right / L.scored) * 100) : 100, sp = L.spec;
+  let head = `<div class="medal">${ic(pct >= 80 ? "trophy" : "check")}</div><h2>Session terminée</h2>`, msg = days > before ? `Série : ${plural(days, "jour")} d'affilée.` : "Bien joué, continue comme ça.";
+  let retry = false;
+  if (sp.kind === "lesson") {
+    const r = completeLesson(sp.unit.id, sp.lesson, pct), name = LESSONS[sp.lesson].name;
+    if (r.passed) { head = starRow(r.stars) + `<h2>${esc(name)} réussi${sp.lesson === 3 ? "" : "e"}</h2>`;
+      msg = r.unlocked ? `Unité débloquée : ${esc(r.unlocked.title)}` : sp.lesson === 3 ? "Unité terminée !" : `Prochaine étape : ${LESSONS[sp.lesson + 1].name}`; }
+    else { head = `<div class="medal fail">${ic("rotate-ccw")}</div><h2>Presque !</h2>`; msg = "Il faut 80 % au bilan pour débloquer la suite. Les erreurs sont revues, réessaie."; retry = true; }
+  }
   $("#lesson-bar").style.width = "100%"; $("#lesson-count").textContent = "";
-  $("#lesson-body").innerHTML = `<div class="end"><div class="medal">${ic(pct >= 80 ? "trophy" : "check")}</div><h2>Session terminée</h2>
-    <p>${days > before ? `Série : ${plural(days, "jour")} d'affilée.` : "Bien joué, continue comme ça."}</p>
+  $("#lesson-body").innerHTML = `<div class="end">${head}<p>${msg}</p>
     <div class="tiles"><div class="tile"><b>${pct}%</b><span>réussite</span></div><div class="tile"><b>${L.news}</b><span>nouveau${L.news > 1 ? "x" : ""}</span></div>
-    <div class="tile"><b>${days}</b><span>jour${days > 1 ? "s" : ""}</span></div></div></div>`;
+    <div class="tile"><b>${days}</b><span>jour${days > 1 ? "s" : ""} de série</span></div></div></div>`;
   $("#lesson-foot").className = "lesson-foot";
-  $("#lesson-foot").innerHTML = `<button class="btn btn-primary btn-block" id="end" type="button">Terminer</button>`;
-  $("#end").onclick = () => closeLesson(); icons();
-  if ((pct >= 80 || days > before) && window.confetti && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+  $("#lesson-foot").innerHTML = retry ? `<div class="btn-row"><button class="btn btn-secondary" id="end" type="button">Plus tard</button><button class="btn btn-primary" id="again" type="button">Réessayer</button></div>`
+    : `<button class="btn btn-primary btn-block" id="end" type="button">Terminer</button>`;
+  $("#end").onclick = () => closeLesson();
+  $("#again")?.addEventListener("click", () => { const spec = L.spec; closeLesson(); setTimeout(() => startLesson(spec), 350); });
+  icons();
+  if ((pct >= 80 || days > before) && !retry && window.confetti && !matchMedia("(prefers-reduced-motion: reduce)").matches)
     window.confetti({ particleCount: 90, spread: 70, origin: { y: 0.35 }, zIndex: 50, colors: ["#5856d6", "#0a84ff", "#ff9500", "#ff2d55", "#34c759"] });
 }

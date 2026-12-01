@@ -1,61 +1,54 @@
 // Choisit les exercices d'une session.
-// Interface : planSession(kind) → liste d'étapes { type, id | g, practice? } ou null s'il n'y a pas assez de mots.
-// kind : "daily" (session du jour), "listen", "write", "grammar", "errors".
-import { words, status, stats } from "../core/memory.js";
+// Interface : planSession(spec) → liste d'étapes, ou null s'il n'y a rien à faire.
+//   spec = { kind: "lesson", unit, lesson } | { kind: "review" } | { kind: "drill", drill: "listen" | "write" | "grammar" | "errors" }
+// Étape : { type, id? (mot), q? (question de grammaire), rule? (règle) }.
+import { unitWords, knownWords, status } from "../core/memory.js";
+import { grammarPool } from "../core/course.js";
 import { shuffle, pick, wordRe } from "../core/util.js";
-import { GRAMMAR } from "../data/en-grammar.js";
 
-const SIZE = 8;
+const ex = (w, type) => ({ type: type === "fill" && !wordRe(w.en).test(w.ex || "") ? "fr-en" : type, id: w.id });
+const gq = (questions, n) => shuffle(questions).slice(0, n).map((q) => ({ type: "grammar", q }));
+/** Mélange des mots et quelques questions de grammaire insérées au hasard. */
+const mix = (steps, grammar) => { const out = shuffle(steps); grammar.forEach((g) => out.splice(Math.floor(Math.random() * (out.length + 1)), 0, g)); return out; };
 
-/** Type d'exercice adapté au niveau : reconnaître d'abord, puis compléter, puis écrire. */
-function exerciseFor(w, lvl) {
-  const types = lvl <= 0 ? ["en-fr", "en-fr", "listen"] : lvl === 1 ? ["en-fr", "listen", "fill", "fr-en"]
-    : lvl <= 3 ? ["fr-en", "fill", "listen", "write"] : ["write", "listen-write", "fill"];
-  let type = pick(types);
-  if (type === "fill" && !wordRe(w.en).test(w.ex || "")) type = "fr-en";
-  return { type, id: w.id };
-}
-const grammar = (n) => shuffle(GRAMMAR.map((_, g) => g)).slice(0, n).map((g) => ({ type: "grammar", g }));
-/** Mots déjà vus (de préférence appris) pour s'entraîner. */
-function practicePool() {
-  const seen = words().filter((w) => status(w.id).seen);
-  const learned = seen.filter((w) => status(w.id).lvl >= 1);
-  return learned.length >= 4 ? learned : seen;
+// Les 4 leçons d'une unité, de plus en plus exigeantes
+const LESSON = [
+  (u, ws) => { // Mots : découverte par paires, reconnaissance, puis un dernier tour
+    const steps = [];
+    for (let i = 0; i < ws.length; i += 2) {
+      const pair = ws.slice(i, i + 2);
+      pair.forEach((w) => steps.push({ type: "intro", id: w.id }));
+      shuffle(pair).forEach((w) => steps.push(ex(w, "en-fr")));
+    }
+    return [...steps, ...shuffle(ws).slice(0, 4).map((w) => ex(w, pick(["fill", "listen", "fr-en"])))];
+  },
+  (u) => [{ type: "rule", rule: u.grammar }, ...gq(u.grammar.questions, 5)], // Grammaire
+  (u, ws) => mix(ws.map((w) => ex(w, pick(["fr-en", "fill", "listen-write", "write"]))), gq(u.grammar.questions, 3)), // Pratique
+  (u, ws) => mix(shuffle(ws).slice(0, 6).map((w) => ex(w, pick(["write", "listen-write", "fill", "fr-en"]))), gq(u.grammar.questions, 4)), // Bilan
+];
+
+/** Exercice adapté au niveau d'un mot déjà vu : reconnaître, puis compléter, puis écrire. */
+function byLevel(w) {
+  const lvl = status(w.id).lvl;
+  return ex(w, pick(lvl <= 1 ? ["en-fr", "listen", "fr-en"] : lvl <= 3 ? ["fr-en", "fill", "listen", "write"] : ["write", "listen-write", "fill"]));
 }
 
 function drill(kind) {
-  let pool = practicePool();
+  const known = knownWords();
+  if (kind === "grammar") { const g = grammarPool(); return g.length ? gq(g, 8) : null; }
   if (kind === "errors") {
     const score = (w) => { const s = status(w.id); return s.ko - s.ok / 3; };
-    pool = pool.filter((w) => status(w.id).ko > 0).sort((a, b) => score(b) - score(a)).slice(0, SIZE);
-    if (!pool.length) return null;
-  } else {
-    if (pool.length < 4) return null;
-    pool = shuffle(pool).slice(0, SIZE);
+    const list = known.filter((w) => status(w.id).ko > 0).sort((a, b) => score(b) - score(a)).slice(0, 8);
+    return list.length ? shuffle(list).map(byLevel) : null;
   }
-  return shuffle(pool).map((w) => {
-    const type = kind === "write" ? pick(["write", "write", "fr-en"]) : kind === "listen" ? pick(["listen", "listen-write"]) : exerciseFor(w, Math.min(status(w.id).lvl, 3)).type;
-    return { type, id: w.id, practice: true };
-  });
+  if (known.length < 4) return null;
+  return shuffle(known).slice(0, 8).map((w) => ex(w, kind === "write" ? pick(["write", "write", "fr-en"]) : pick(["listen", "listen-write"])));
 }
 
-function daily() {
-  const all = words(), { fresh } = stats();
-  const due = all.filter((w) => status(w.id).due).sort((a, b) => status(a.id).lvl - status(b.id).lvl).slice(0, SIZE);
-  const news = all.filter((w) => !status(w.id).seen).slice(0, fresh);
-  let quiz = [...news.map((w) => exerciseFor(w, 0)), ...due.map((w) => exerciseFor(w, status(w.id).lvl))];
-  if (quiz.length < 6) { // peu de choses à revoir : on complète avec des mots déjà vus
-    const used = new Set(quiz.map((q) => q.id));
-    shuffle(practicePool().filter((w) => !used.has(w.id))).slice(0, SIZE - quiz.length)
-      .forEach((w) => quiz.push({ ...exerciseFor(w, Math.min(status(w.id).lvl, 4)), practice: true }));
-  }
-  quiz = shuffle(quiz);
-  grammar(2).forEach((g) => quiz.splice(Math.floor(Math.random() * (quiz.length + 1)), 0, g));
-  return [...news.map((w) => ({ type: "intro", id: w.id })), ...quiz];
-}
-
-export function planSession(kind) {
-  if (kind === "grammar") return grammar(SIZE);
-  if (kind === "daily") return daily();
-  return drill(kind);
+export function planSession(spec) {
+  if (spec.kind === "lesson") return LESSON[spec.lesson](spec.unit, unitWords(spec.unit.id));
+  if (spec.kind === "drill") return drill(spec.drill);
+  // Révisions : les mots à revoir aujourd'hui (les plus fragiles d'abord) + 2 questions de grammaire déjà vues
+  const due = knownWords().filter((w) => status(w.id).due).sort((a, b) => status(a.id).lvl - status(b.id).lvl).slice(0, 12);
+  return due.length ? mix(due.map(byLevel), gq(grammarPool(), 2)) : null;
 }
