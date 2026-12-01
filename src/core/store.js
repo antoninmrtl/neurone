@@ -4,7 +4,7 @@ import { clean, today } from "./util.js";
 
 const KEY = "neurone-v1";
 const defaults = () => ({
-  v: 2, progress: {}, course: {}, lastUnit: "", custom: [], removed: [], days: {}, chat: [], best: 0,
+  v: 2, progress: {}, course: {}, exams: {}, lastUnit: "", custom: [], removed: [], days: {}, chat: [], best: 0,
   settings: { accent: "en-US", slow: false, autoSpeak: true, geminiKey: "" },
 });
 
@@ -13,7 +13,7 @@ function load() {
     const s = JSON.parse(localStorage.getItem(KEY));
     if (s && typeof s === "object" && s.v === 2) { // forme vérifiée : un stockage abîmé ne bloque pas l'app
       const d = defaults(), obj = (x) => (x && typeof x === "object" && !Array.isArray(x) ? x : {}), arr = (x) => (Array.isArray(x) ? x : []);
-      return { ...d, progress: obj(s.progress), course: obj(s.course), lastUnit: String(s.lastUnit || ""), custom: arr(s.custom), removed: arr(s.removed), days: obj(s.days),
+      return { ...d, progress: obj(s.progress), course: obj(s.course), exams: obj(s.exams), lastUnit: String(s.lastUnit || ""), custom: arr(s.custom), removed: arr(s.removed), days: obj(s.days),
         chat: arr(s.chat), best: +s.best || 0, settings: { ...d.settings, ...obj(s.settings) } };
     }
   } catch {}
@@ -60,6 +60,7 @@ export async function importBackup(file) {
   for (const [id, st] of Object.entries(d.course || {}))
     if (/^[a-z]{2}\d{1,3}$/.test(id) && Array.isArray(st)) s.course[id] = [0, 1, 2, 3].map((k) => int(st[k], 0, 3));
   s.lastUnit = /^[a-z]{2}\d{1,3}$/.test(d.lastUnit) ? d.lastUnit : "";
+  for (const [lv, pct] of Object.entries(d.exams || {})) if (/^[A-C][12]$/.test(lv)) s.exams[lv] = int(pct, 0, 100);
   s.best = int(d.best, 0, 1e5);
   const ds = d.settings || {};
   s.settings = { accent: ds.accent === "en-GB" ? "en-GB" : "en-US",

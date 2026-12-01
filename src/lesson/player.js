@@ -3,8 +3,8 @@
 import { $, $$, esc, ic, icons, sayBtn, toast, refresh } from "../core/ui.js";
 import { speak, stopSpeaking } from "../core/speech.js";
 import { state } from "../core/store.js";
-import { word, grade, markSeen, markKnown, recordAnswer, recordSession, streak } from "../core/memory.js";
-import { completeLesson, LESSONS } from "../core/course.js";
+import { word, status, grade, markSeen, markKnown, recordAnswer, recordSession, streak } from "../core/memory.js";
+import { completeLesson, completeExam, LESSONS } from "../core/course.js";
 import { norm, pick, editDistance, plural } from "../core/util.js";
 import { planSession } from "./plan.js";
 import { renderExercise } from "./exercises.js";
@@ -75,7 +75,7 @@ function answer(ok, w, note = "") {
   const s = L.steps[L.i]; L.done = true;
   if (!s.retry) { L.scored++; if (ok) L.right++; } // le score ne compte que le premier essai
   recordAnswer(ok);
-  if (w) grade(w.id, ok);
+  if (w && (L.spec.kind !== "exam" || status(w.id).seen)) grade(w.id, ok); // l'examen de niveau ne crée pas de révisions pour les mots jamais vus
   if (!ok && !s.retry) { // on repose la question (en plus facile) à la fin
     const easier = { "listen-write": "listen", write: "fr-en" }[s.type] || s.type;
     L.steps.push({ ...s, type: easier, opts: undefined, retry: true });
@@ -96,11 +96,18 @@ function finish() {
   const days = streak(), pct = L.scored ? Math.round((L.right / L.scored) * 100) : 100, sp = L.spec;
   let head = `<div class="medal">${ic(pct >= 80 ? "trophy" : "check")}</div><h2>Session terminée</h2>`, msg = days > before ? `Série : ${plural(days, "jour")} d'affilée.` : "Bien joué, continue comme ça.";
   let retry = false;
+  const fail = (text) => { head = `<div class="medal fail">${ic("rotate-ccw")}</div><h2>Presque !</h2>`; msg = text; retry = true; };
   if (sp.kind === "lesson") {
-    const r = completeLesson(sp.unit.id, sp.lesson, pct), name = LESSONS[sp.lesson].name;
-    if (r.passed) { head = starRow(r.stars) + `<h2>${esc(name)} réussi${sp.lesson === 3 ? "" : "e"}</h2>`;
+    const r = completeLesson(sp.unit.id, sp.lesson, pct);
+    if (r.passed) { head = starRow(r.stars) + `<h2>${["Mots appris", "Grammaire réussie", "Pratique réussie", "Examen réussi"][sp.lesson]}</h2>`;
       msg = r.unlocked ? `Unité débloquée : ${esc(r.unlocked.title)}` : sp.lesson === 3 ? "Unité terminée !" : `Prochaine étape : ${LESSONS[sp.lesson + 1].name}`; }
-    else { head = `<div class="medal fail">${ic("rotate-ccw")}</div><h2>Presque !</h2>`; msg = "Il faut 80 % au bilan pour débloquer la suite. Les erreurs sont revues, réessaie."; retry = true; }
+    else fail("Il faut 80 % à l'examen pour débloquer la suite. Revois la règle et les mots de l'unité, puis réessaie.");
+  }
+  if (sp.kind === "exam") {
+    const r = completeExam(sp.level.id, pct);
+    if (r.passed) { head = `<div class="medal">${ic("award")}</div><h2>Examen ${esc(sp.level.id)} réussi</h2>`;
+      msg = r.unlocked ? `Niveau débloqué : ${esc(r.unlocked.title)}` : "Ton niveau est confirmé."; }
+    else fail(`Il faut 80 % pour ouvrir le niveau suivant. Les unités du niveau ${esc(sp.level.id)} t'y préparent.`);
   }
   $("#lesson-bar").style.width = "100%"; $("#lesson-count").textContent = "";
   $("#lesson-body").innerHTML = `<div class="end">${head}<p>${msg}</p>

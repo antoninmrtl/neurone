@@ -119,3 +119,11 @@ html[data-dark] .hero-unit { color: #9f9dff; }
 .lesson-ico { color: var(--blue-text); width: 20px; }
 #unit-talk { margin-top: 4px; }
 .path .s, .sheet .group.list .s { white-space: normal; }
+.title-lock { width: 18px; height: 18px; color: var(--muted-fg); margin-right: 6px; vertical-align: -2px; }
+.section-title:has(.title-lock) { justify-content: flex-start; }
+.section-title:has(.title-lock) small { margin-left: auto; }
+.level-note { margin: -4px 4px 10px; }
+.unit.exam .unit-ico { background: rgba(255,184,0,.18); color: #b07800; }
+html[data-dark] .unit.exam .unit-ico { color: #ffcc33; }
+.unit.exam.now .unit-ico { background: linear-gradient(135deg, #ffb800, var(--orange)); color: #fff; }
+.unit.exam.done .unit-ico { background: var(--green); color: #fff; }

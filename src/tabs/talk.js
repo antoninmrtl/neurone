@@ -5,7 +5,7 @@ import { askGemini } from "../core/gemini.js";
 import { speak } from "../core/speech.js";
 import { addWord, hasWord } from "../core/memory.js";
 import { clean, wordRe } from "../core/util.js";
-import { nextLesson } from "../core/course.js";
+import { nextStep } from "../core/course.js";
 
 const TOPICS = [
   ["sun", "Ma journée", "Let's talk about my day."],
@@ -40,7 +40,7 @@ export function renderTalk() {
   $("#talk-empty").classList.toggle("hidden", !hasKey || !empty || waiting);
   $("#composer").classList.toggle("hidden", !hasKey);
   $("#new-chat").classList.toggle("hidden", empty);
-  const n = nextLesson(), topics = n ? [[n.unit.icon, `Unité ${n.info.number} : ${n.unit.title}`, n.unit.talk], ...TOPICS] : TOPICS;
+  const n = nextStep(), topics = n?.unit ? [[n.unit.icon, `${n.info.level} · ${n.unit.title}`, n.unit.talk], ...TOPICS] : TOPICS;
   $("#topics").innerHTML = topics.map(([icon, l], i) => `<button class="chip" type="button" data-topic="${i}">${ic(icon)}${esc(l)}</button>`).join("");
   $$("#topics [data-topic]").forEach((b) => (b.onclick = () => send(topics[b.dataset.topic][2], true)));
   $("#new-chat").disabled = waiting;
