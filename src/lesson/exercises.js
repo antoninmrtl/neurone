@@ -5,8 +5,8 @@ import { shuffle, norm, wordRe } from "../core/util.js";
 import { esc, ic, sayBtn } from "../core/ui.js";
 
 /** 3 mauvaises réponses plausibles (même unité d'abord), jamais un synonyme de la bonne. */
-function distractors(w, field) {
-  const others = words().filter((x) => norm(x.en) !== norm(w.en) && norm(x.fr) !== norm(w.fr));
+function distractors(w, field, otherUnits = false) { // otherUnits : pour les phrases à trous, sinon un mot voisin pourrait aussi convenir
+  const others = words().filter((x) => norm(x.en) !== norm(w.en) && norm(x.fr) !== norm(w.fr) && !(otherUnits && x.cat === w.cat));
   const out = [], seen = new Set([norm(w[field])]);
   for (const x of [...shuffle(others.filter((o) => o.cat === w.cat)), ...shuffle(others.filter((o) => o.cat !== w.cat))]) {
     if (!seen.has(norm(x[field]))) { seen.add(norm(x[field])); out.push(x[field]); }
@@ -21,7 +21,7 @@ export const highlight = (ex, en) => esc(ex).replace(wordRe(esc(en)), (m, a, b) 
 const listenUI = (t) => `<div class="listen"><button class="play" type="button" data-say="${esc(t)}" aria-label="Réécouter">${ic("volume-2")}</button>
   <button class="slow" type="button" data-say="${esc(t)}" data-slow="1" aria-label="Écouter lentement">${ic("snail")}</button></div>`;
 const input = `<input id="answer" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="En anglais…">`;
-const choice = (s, w, field) => (s.opts ||= shuffle([w[field], ...distractors(w, field)]));
+const choice = (s, w, field, otherUnits) => (s.opts ||= shuffle([w[field], ...distractors(w, field, otherUnits)]));
 
 export function renderExercise(s, w) {
   switch (s.type) {
@@ -39,7 +39,7 @@ export function renderExercise(s, w) {
     case "en-fr": return { answer: w.fr, speakNow: w.en, html: label("languages", "Que veut dire") + `<div class="q-big">${esc(w.en)}${sayBtn(w.en)}</div>` + options(choice(s, w, "fr")) };
     case "fr-en": return { answer: w.en, html: label("message-circle", "Comment dit-on en anglais") + `<div class="q-big">${esc(w.fr)}</div>` + options(choice(s, w, "en")) };
     case "fill": return { answer: w.en, html: label("text-cursor-input", "Complète la phrase")
-      + `<div class="q-sent">${esc(w.ex).replace(wordRe(esc(w.en)), (m, a) => a + blank)}</div>` + options(choice(s, w, "en")) };
+      + `<div class="q-sent">${esc(w.ex).replace(wordRe(esc(w.en)), (m, a) => a + blank)}</div>` + options(choice(s, w, "en", true)) };
     case "listen": return { answer: w.en, speakNow: w.en, forceSpeak: true, html: label("headphones", "Qu'as-tu entendu ?") + listenUI(w.en) + options(choice(s, w, "en")) };
     case "listen-write": return { typed: true, speakNow: w.en, forceSpeak: true, html: label("headphones", "Écris ce que tu entends") + listenUI(w.en) + input };
     default: return { typed: true, html: label("pencil-line", "Écris en anglais") + `<div class="q-big">${esc(w.fr)}</div>` + input };

@@ -60,7 +60,7 @@ export const B1 = [
       ["day off", "jour de congé", "I'm taking a day off on Friday."],
     ],
     grammar: { title: "Present perfect ou prétérit",
-      rule: ["Prétérit : moment passé précis et terminé (yesterday, in 2020, last week).", "Present perfect (have + participe passé) : expérience ou résultat qui compte maintenant, sans date précise (ever, already, yet).", "Avec since (depuis + point de départ) et for (depuis + durée) pour ce qui dure encore."],
+      rule: ["Prétérit : moment passé précis et terminé (yesterday, in 2020, last week).", "Present perfect (have + participe passé) : expérience ou résultat qui compte maintenant, sans date précise (ever, already, yet).", "Avec since (depuis + point de départ) et for (depuis + durée) pour ce qui dure encore : « j'habite ici depuis 3 ans » = I've lived here for 3 years.", "just : à l'instant ; already : déjà ; yet : en fin de question ou de négation (Have you finished yet? Not yet)."],
       examples: [["I sent the report yesterday.", "J'ai envoyé le rapport hier."], ["I've already sent the report.", "J'ai déjà envoyé le rapport."]],
       questions: [
         ["I ___ my report yesterday.", "sent", ["have sent", "send", "have send"], "« yesterday » = moment précis → prétérit."],
@@ -68,6 +68,11 @@ export const B1 = [
         ["She ___ here since 2021.", "has worked", ["worked", "works", "is working"], "since + situation qui dure encore → present perfect."],
         ["We ___ the client last Monday.", "met", ["have met", "meet", "have meet"], "« last Monday » = moment précis → prétérit."],
         ["I've known him ___ ten years.", "for", ["since", "during", "from"], "for + durée ; since + point de départ."],
+        ["I've ___ finished my coffee, so we can go.", "just", ["yet", "since", "ago"], "just = à l'instant (have just + participe)."],
+        ["Have you finished the report ___?", "yet", ["already", "just", "since"], "yet se met en fin de question ou de négation."],
+        ["How long ___ you lived here?", "have", ["do", "are", "did"], "Depuis combien de temps → How long have you…?"],
+        ["I ___ in Lyon since I was ten.", "have lived", ["live", "am living", "lived"], "« depuis » + ça dure encore → present perfect, pas le présent comme en français."],
+        ["She left the company two years ___.", "ago", ["since", "for", "before"], "il y a + durée → ago, avec le prétérit."],
       ] },
     talk: "Let's do a role-play: you interview me for a job in an international company. Ask me the first question." },
 
@@ -132,10 +137,10 @@ export const B1 = [
       rule: ["much + indénombrable (money, time, advice) ; many + dénombrable (coins, people).", "a little + indénombrable ; a few + dénombrable.", "advice, information, news, furniture : toujours au singulier, sans « a »."],
       examples: [["How much money do you need?", "De combien d'argent as-tu besoin ?"], ["Can I give you some advice?", "Je peux te donner un conseil ?"]],
       questions: [
-        ["How ___ money do you have left?", "much", ["many", "few", "lot"], "money est indénombrable → much."],
+        ["How ___ money do you have left?", "much", ["many", "lots", "few"], "money est indénombrable → much."],
         ["I need some ___.", "advice", ["advices", "an advice", "advise"], "advice est indénombrable (advise est le verbe)."],
         ["There aren't ___ shops open on Sunday.", "many", ["much", "a little", "lot"], "shops est dénombrable → many."],
-        ["I have ___ time, let's grab a coffee.", "a little", ["a few", "many", "few of"], "time est indénombrable → a little."],
+        ["I have ___ time, let's grab a coffee.", "a little", ["a few", "many", "few"], "time est indénombrable → a little."],
         ["The news ___ good today.", "is", ["are", "were", "have"], "news est singulier en anglais."],
       ] },
     talk: "Let's do a role-play: I'm returning a faulty item to a shop and you are the shop assistant. Start, please." },

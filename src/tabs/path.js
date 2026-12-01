@@ -11,8 +11,7 @@ const stars = (n) => `<span class="stars">${[1, 2, 3].map((i) => ic("star", i <=
 function examRow(li) {
   if (!li.next) return "";
   const cls = li.passed ? "done" : li.complete ? "now" : "open";
-  const sub = li.passed ? `Réussi · ${li.best} % · niveau ${li.next.id} ouvert` : li.complete ? `${EXAM_SIZE} questions · 80 % pour ouvrir le ${li.next.id}`
-    : `Déjà le niveau ? Passe-le pour ouvrir le ${li.next.id}`;
+  const sub = li.passed ? `Réussi · ${li.best} %` : li.complete ? `${EXAM_SIZE} questions · 80 % requis` : "Test de niveau";
   return `<button class="list-row unit exam ${cls}" type="button" data-exam="${li.level.id}"><span class="unit-ico">${ic(li.passed ? "check" : "award")}</span>
     <span class="grow"><div class="t">Examen du niveau ${li.level.id}</div><div class="s">${sub}</div></span>${cls === "now" ? `<span class="pill">À passer</span>` : ic("chevron-right", "chev")}</button>`;
 }
@@ -25,7 +24,7 @@ export function renderPath() {
       ${li.unlocked ? "" : `<p class="note level-note">Réussis l'examen du niveau ${li.prev.id} pour ouvrir ce niveau. Tu peux le passer tout de suite si tu as déjà le niveau.</p>`}
       <div class="card list path">${infos.map((i) => {
         const state = i.complete ? "done" : i.unit.id === current ? "now" : i.unlocked ? "open" : "locked";
-        const sub = !i.unlocked ? "Verrouillée" : i.complete ? `Terminée · ${i.unit.grammar.title}` : `${i.done}/4 leçons · ${i.unit.grammar.title}`;
+        const sub = !i.unlocked ? "Verrouillée" : i.complete ? "Terminée" : `${i.done}/4 leçons`;
         return `<button class="list-row unit ${state}" type="button" data-unit="${i.unit.id}"${i.unlocked ? "" : ' aria-disabled="true"'}>
           <span class="unit-ico">${ic(i.complete ? "check" : i.unlocked ? i.unit.icon : "lock")}</span>
           <span class="grow"><div class="t">${i.number}. ${esc(i.unit.title)}</div><div class="s">${esc(sub)}</div></span>
@@ -39,7 +38,7 @@ export function renderPath() {
 
 function examSheet(levelId) {
   const li = levelInfo(levelId);
-  openSheet(sheetHead(`Examen ${levelId}`) + `<div class="unit-head"><span class="unit-ico big">${ic("award")}</span><div><div class="big-word">Examen du niveau ${levelId}</div>
+  openSheet(sheetHead("Examen de niveau") + `<div class="unit-head"><span class="unit-ico big">${ic("award")}</span><div><div class="big-word">Niveau ${levelId}</div>
       <div class="muted small">${EXAM_SIZE} questions sur les ${li.total} unités</div></div></div>
     <div class="group"><ul class="rule"><li>Mots à écrire, à écouter et à compléter, et questions de grammaire.</li>
       <li>Il faut 80 % pour ouvrir le niveau ${li.next.id}.</li>

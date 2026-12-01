@@ -89,10 +89,15 @@ export const A2 = [
         ["She didn't ___ the email.", "send", ["sent", "sends", "sending"], "Après didn't, le verbe reste à la base."],
         ["We ___ at home yesterday.", "were", ["was", "did", "are"], "be au passé avec we → were."],
         ["He ___ his keys this morning.", "lost", ["losed", "lose", "has lose"], "lose → lost (irrégulier)."],
+        ["She ___ in London in 2015.", "lived", ["lives", "has lived", "living"], "Date passée précise → prétérit (régulier : -ed)."],
+        ["They ___ the film last night.", "watched", ["watch", "watching", "have watched"], "« last night » → prétérit."],
+        ["I ___ go out yesterday, I was tired.", "didn't", ["don't", "wasn't", "not"], "Négation au passé → didn't + base."],
+        ["We ___ a great time at the party.", "had", ["have", "haved", "has"], "have → had."],
+        ["When ___ you arrive?", "did", ["do", "were", "have"], "Question au passé → did."],
       ] },
     talk: "Let's talk about my last weekend: ask me what I did, and correct my past tense verbs." },
 
-  { id: "en17", title: "Restaurant et magasins", icon: "utensils",
+  { id: "en17", title: "Commander, acheter", icon: "utensils",
     words: [
       ["I'd like", "je voudrais", "I'd like a glass of water, please."],
       ["could I have", "pourrais-je avoir", "Could I have the menu, please?"],
@@ -111,7 +116,7 @@ export const A2 = [
         ["We don't have ___ milk left.", "any", ["some", "a", "no"], "Négation → any."],
         ["I ___ like a coffee, please.", "would", ["will", "do", "am"], "I would like = I'd like."],
         ["___ I pay by card?", "Can", ["Do", "Am", "Have"], "Demander la permission → Can I…?"],
-        ["Is there ___ bank near here?", "a", ["any", "some", "an"], "Un seul (dénombrable) → a bank."],
+        ["Is there ___ bank near here?", "a", ["many", "some", "an"], "Un seul (dénombrable) → a bank."],
       ] },
     talk: "Let's do a role-play: you are a waiter in a café in London and I'm ordering lunch. Start, please." },
 
@@ -134,7 +139,7 @@ export const A2 = [
         ["There ___ a problem with my room.", "is", ["are", "has", "have"], "Singulier → there is."],
         ["The keys are ___ the table.", "on", ["in", "at", "of"], "Sur une surface → on."],
         ["She lives ___ London.", "in", ["at", "on", "to"], "Ville → in."],
-        ["I'm ___ the station, where are you?", "at", ["in", "on", "to"], "Point précis → at."],
+        ["I'll wait for you ___ the bus stop.", "at", ["in", "on", "to"], "Point précis → at."],
       ] },
     talk: "Let's do a role-play: I'm a tourist and I'm lost in your town. I ask you for directions; correct my mistakes." },
 ];

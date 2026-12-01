@@ -46,8 +46,7 @@ function drill(kind) {
   const known = knownWords();
   if (kind === "grammar") { const g = grammarPool(); return g.length ? gq(g, 8) : null; }
   if (kind === "errors") {
-    const score = (w) => { const s = status(w.id); return s.ko - s.ok / 3; };
-    const list = known.filter((w) => status(w.id).ko > 0).sort((a, b) => score(b) - score(a)).slice(0, 8);
+    const list = known.filter((w) => status(w.id).miss > 0).sort((a, b) => status(b.id).miss - status(a.id).miss).slice(0, 8);
     return list.length ? shuffle(list).map(byLevel) : null;
   }
   if (known.length < 4) return null;

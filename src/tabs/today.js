@@ -19,7 +19,7 @@ function heroOf(n) {
   if (n?.exam) { const li = n.exam;
     return { done: li.total, of: li.total, unit: `Niveau ${li.level.id} terminé`, title: `Examen du niveau ${li.level.id}`,
       hint: `${EXAM_SIZE} questions · 80 % pour ouvrir le ${li.next.id}`, btn: ic("award") + "Passer l'examen" }; }
-  if (n) return { done: n.info.done, of: 4, unit: `${n.info.level} · ${n.info.number}. ${n.unit.title}`,
+  if (n) return { done: n.info.done, of: 4, unit: `${n.info.level} · ${n.unit.title}`,
     title: LESSONS[n.lesson].name + (n.lesson === 1 ? ` : ${n.unit.grammar.title.toLowerCase()}` : ""), hint: LESSONS[n.lesson].hint,
     btn: ic("play") + (n.lesson || n.info.number > 1 ? "Continuer" : "Commencer") };
   return { done: 4, of: 4, unit: "Parcours terminé", title: "Bravo !", hint: "Tout le parcours est fini. Les révisions continuent.", btn: ic("map") + "Voir le parcours" };

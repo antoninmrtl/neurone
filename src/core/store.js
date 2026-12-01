@@ -45,7 +45,7 @@ export async function importBackup(file) {
   const list = (x, n) => (Array.isArray(x) ? x : []).slice(-n);
   for (const [id, p] of Object.entries(d.progress || {}).slice(0, 5000)) {
     if (!/^[wc]:/.test(id) || id.length > 80 || !p || !isDate(p.due)) continue;
-    s.progress[id] = { lvl: int(p.lvl, 0, 6), due: p.due, ok: int(p.ok, 0, 1e5), ko: int(p.ko, 0, 1e5), last: isDate(p.last) ? p.last : undefined };
+    s.progress[id] = { lvl: int(p.lvl, 0, 6), due: p.due, ok: int(p.ok, 0, 1e5), ko: int(p.ko, 0, 1e5), miss: int(p.miss, 0, 5), last: isDate(p.last) ? p.last : undefined };
   }
   s.custom = list(d.custom, 3000).filter((w) => w && /^c:[a-z0-9]{1,20}$/.test(w.id))
     .map((w) => ({ id: w.id, en: clean(w.en, 60), fr: clean(w.fr, 80), ex: clean(w.ex, 200), cat: clean(w.cat, 24) || "Mes mots" })).filter((w) => w.en && w.fr);

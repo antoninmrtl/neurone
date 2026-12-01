@@ -13,12 +13,12 @@ let L = null; // session en cours
 export const lessonOpen = () => !!L;
 const EMPTY = { review: "Rien à revoir aujourd'hui", errors: "Aucune erreur à retravailler pour l'instant", grammar: "Termine d'abord une leçon de grammaire" };
 
-export function startLesson(spec) {
+export function startLesson(spec, again = false) {
   const steps = planSession(spec);
   if (!steps?.length) return toast(EMPTY[spec.drill || spec.kind] || "Fais d'abord une leçon du parcours", "info");
   L = { spec, steps, i: 0, right: 0, scored: 0, news: 0 };
   $("#lesson").classList.remove("hidden"); document.body.classList.add("lesson-open");
-  history.pushState({ lesson: 1 }, "");
+  if (!again) history.pushState({ lesson: 1 }, ""); // « Réessayer » reste dans la même page
   show();
 }
 export function closeLesson(fromBack = false) {
@@ -99,7 +99,8 @@ function finish() {
   const fail = (text) => { head = `<div class="medal fail">${ic("rotate-ccw")}</div><h2>Presque !</h2>`; msg = text; retry = true; };
   if (sp.kind === "lesson") {
     const r = completeLesson(sp.unit.id, sp.lesson, pct);
-    if (r.passed) { head = starRow(r.stars) + `<h2>${["Mots appris", "Grammaire réussie", "Pratique réussie", "Examen réussi"][sp.lesson]}</h2>`;
+    const title = pct >= 50 ? ["Mots appris", "Grammaire réussie", "Pratique réussie", "Examen réussi"][sp.lesson] : "Leçon terminée";
+    if (r.passed) { head = starRow(r.stars) + `<h2>${title}</h2>`;
       msg = r.unlocked ? `Unité débloquée : ${esc(r.unlocked.title)}` : sp.lesson === 3 ? "Unité terminée !" : `Prochaine étape : ${LESSONS[sp.lesson + 1].name}`; }
     else fail("Il faut 80 % à l'examen pour débloquer la suite. Revois la règle et les mots de l'unité, puis réessaie.");
   }
@@ -117,7 +118,7 @@ function finish() {
   $("#lesson-foot").innerHTML = retry ? `<div class="btn-row"><button class="btn btn-secondary" id="end" type="button">Plus tard</button><button class="btn btn-primary" id="again" type="button">Réessayer</button></div>`
     : `<button class="btn btn-primary btn-block" id="end" type="button">Terminer</button>`;
   $("#end").onclick = () => closeLesson();
-  $("#again")?.addEventListener("click", () => { const spec = L.spec; closeLesson(); setTimeout(() => startLesson(spec), 350); });
+  $("#again")?.addEventListener("click", () => startLesson(L.spec, true));
   icons();
   if ((pct >= 80 || days > before) && !retry && window.confetti && !matchMedia("(prefers-reduced-motion: reduce)").matches)
     window.confetti({ particleCount: 90, spread: 70, origin: { y: 0.35 }, zIndex: 50, colors: ["#5856d6", "#0a84ff", "#ff9500", "#ff2d55", "#34c759"] });

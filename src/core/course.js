@@ -7,10 +7,10 @@ import { state, save } from "./store.js";
 import { ENGLISH } from "../data/english.js";
 
 export const LESSONS = [
-  { name: "Mots", icon: "book-open", hint: "Découvrir les 8 mots" },
-  { name: "Grammaire", icon: "graduation-cap", hint: "La règle et 5 questions" },
-  { name: "Pratique", icon: "dumbbell", hint: "Écrire, écouter, compléter" },
-  { name: "Examen", icon: "award", hint: "12 questions · 80 % pour débloquer la suite" },
+  { name: "Mots", icon: "book-open", hint: "Découvrir 8 mots" },
+  { name: "Grammaire", icon: "graduation-cap", hint: "Règle et questions" },
+  { name: "Pratique", icon: "dumbbell", hint: "Écrire et écouter" },
+  { name: "Examen", icon: "award", hint: "Valider avec 80 %" },
 ];
 export const EXAM_SIZE = 20;
 const PASS = 80;
@@ -68,7 +68,7 @@ export function completeExam(levelId, pct) {
   const before = examOf(levelId) >= PASS;
   state.exams[levelId] = Math.max(examOf(levelId), pct);
   const li = levelInfo(levelId);
-  if (li.passed && li.next) state.lastUnit = li.next.units[0].id; // on enchaîne sur le niveau suivant
+  if (pct >= PASS && !before && li.next) state.lastUnit = li.next.units[0].id; // niveau qui vient de s'ouvrir : on enchaîne dessus
   save();
   return { passed: pct >= PASS, unlocked: pct >= PASS && !before ? li.next : null };
 }
