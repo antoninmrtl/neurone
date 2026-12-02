@@ -5,7 +5,7 @@ import { clean, today } from "./util.js";
 const KEY = "neurone-v1";
 const defaults = () => ({
   v: 2, progress: {}, course: {}, exams: {}, lastUnit: "", custom: [], removed: [], days: {}, chat: [], best: 0,
-  settings: { accent: "en-US", slow: false, autoSpeak: true, geminiKey: "" },
+  settings: { accent: "en-US", voice: "", slow: false, autoSpeak: true, sounds: true, haptics: true, geminiKey: "" },
 });
 
 function load() {
@@ -63,7 +63,7 @@ export async function importBackup(file) {
   for (const [lv, pct] of Object.entries(d.exams || {})) if (/^[A-C][12]$/.test(lv)) s.exams[lv] = int(pct, 0, 100);
   s.best = int(d.best, 0, 1e5);
   const ds = d.settings || {};
-  s.settings = { accent: ds.accent === "en-GB" ? "en-GB" : "en-US",
+  s.settings = { accent: ds.accent === "en-GB" ? "en-GB" : "en-US", voice: clean(ds.voice, 200), sounds: ds.sounds !== false, haptics: ds.haptics !== false,
     slow: !!ds.slow, autoSpeak: ds.autoSpeak !== false, geminiKey: state.settings.geminiKey };
   state = s; save();
 }

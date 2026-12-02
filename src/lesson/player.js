@@ -2,6 +2,7 @@
 // Interface : startLesson(spec) (voir plan.js), closeLesson(fromBack), lessonOpen().
 import { $, $$, esc, ic, icons, sayBtn, toast, refresh } from "../core/ui.js";
 import { speak, stopSpeaking } from "../core/speech.js";
+import { feedback } from "../core/sound.js";
 import { state } from "../core/store.js";
 import { word, status, grade, markSeen, markKnown, recordAnswer, recordSession, streak } from "../core/memory.js";
 import { completeLesson, completeExam, LESSONS } from "../core/course.js";
@@ -73,6 +74,8 @@ function typedAnswer(s, w) {
 
 function answer(ok, w, note = "") {
   const s = L.steps[L.i]; L.done = true;
+  L.combo = ok ? (L.combo || 0) + 1 : 0;
+  feedback(ok ? "ok" : "ko"); $("#answer")?.classList.add(ok ? "ok" : "ko");
   if (!s.retry) { L.scored++; if (ok) L.right++; } // le score ne compte que le premier essai
   recordAnswer(ok);
   if (w && (L.spec.kind !== "exam" || status(w.id).seen)) grade(w.id, ok); // l'examen de niveau ne crée pas de révisions pour les mots jamais vus
@@ -83,10 +86,10 @@ function answer(ok, w, note = "") {
   const q = s.q, detail = q ? esc(L.why) + (ok ? "" : `<br>Réponse : <b>${esc(q[1])}</b>`) : (note ? esc(note) + "<br>" : "") + `<b>${esc(w.en)}</b> = ${esc(w.fr)}`;
   const foot = $("#lesson-foot");
   foot.className = "lesson-foot " + (ok ? "ok" : "ko");
-  foot.innerHTML = `<div class="fb">${ic(ok ? "circle-check" : "circle-x")}<div class="grow"><div class="fb-t">${ok ? pick(["Bravo !", "Exact !", "Parfait !", "Bien joué !"]) : "Pas tout à fait"}</div>
+  foot.innerHTML = `<div class="fb">${ic(ok ? "circle-check" : "circle-x")}<div class="grow"><div class="fb-t">${!ok ? "Pas tout à fait" : L.combo >= 3 ? `${L.combo} d'affilée !` : pick(["Bravo !", "Exact !", "Parfait !", "Bien joué !"])}</div>
     <div class="fb-d">${detail}</div></div>${w ? sayBtn(w.en) : ""}</div><button class="btn btn-primary btn-block" id="next" type="button">Continuer</button>`;
   $("#next").onclick = next; icons();
-  if (w && ok && state.settings.autoSpeak && ["fr-en", "fill", "write"].includes(s.type)) speak(w.en);
+  if (w && ok && state.settings.autoSpeak && ["fr-en", "fill", "write"].includes(s.type)) setTimeout(() => speak(w.en), 350); // après le bruitage
 }
 function next() { L.i++; if (L.i < L.steps.length) show(); else finish(); }
 
@@ -119,7 +122,7 @@ function finish() {
     : `<button class="btn btn-primary btn-block" id="end" type="button">Terminer</button>`;
   $("#end").onclick = () => closeLesson();
   $("#again")?.addEventListener("click", () => startLesson(L.spec, true));
-  icons();
+  icons(); if (!retry) feedback("done");
   if ((pct >= 80 || days > before) && !retry && window.confetti && !matchMedia("(prefers-reduced-motion: reduce)").matches)
     window.confetti({ particleCount: 90, spread: 70, origin: { y: 0.35 }, zIndex: 50, colors: ["#5856d6", "#0a84ff", "#ff9500", "#ff2d55", "#34c759"] });
 }

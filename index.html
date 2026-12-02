@@ -122,13 +122,18 @@
 <!-- RÉGLAGES -->
 <section id="tab-settings" class="hidden">
   <header class="page"><div><div class="eyebrow">Neurone</div><h1>Réglages</h1></div></header>
-  <h2 class="section-title">Apprentissage</h2>
+  <h2 class="section-title">Voix</h2>
   <div class="card list">
-    <div class="set-block"><div class="t">Accent</div><div class="seg" id="seg-accent"><button type="button" data-v="en-US">Américain</button><button type="button" data-v="en-GB">Britannique</button></div></div>
+    <button class="list-row" id="voice-row" type="button"><span class="grow"><div class="t">Voix anglaise</div><div class="s" id="voice-name"></div></span><i data-lucide="chevron-right" class="chev"></i></button>
     <div class="set-row"><span>Voix plus lente</span><input type="checkbox" class="switch" id="set-slow"></div>
     <div class="set-row"><span>Lecture automatique</span><input type="checkbox" class="switch" id="set-auto"></div>
-    <div class="set-row"><button class="btn btn-ghost" id="test-voice" type="button" style="padding:0"><i data-lucide="volume-2"></i>Tester la voix</button></div>
   </div>
+  <h2 class="section-title">Sons et vibrations</h2>
+  <div class="card list">
+    <div class="set-row"><span>Bruitages</span><input type="checkbox" class="switch" id="set-sounds"></div>
+    <div class="set-row"><span>Vibrations</span><input type="checkbox" class="switch" id="set-haptics"></div>
+  </div>
+  <p class="note">Les sons suivent le bouton silencieux de l'iPhone. Vibrations : iPhone avec iOS 18 ou plus.</p>
   <h2 class="section-title">Apparence</h2>
   <div class="card"><div class="seg" id="seg-look"><button type="button" data-v="auto">Auto</button><button type="button" data-v="light">Clair</button><button type="button" data-v="dark">Sombre</button></div></div>
   <h2 class="section-title">Intelligence artificielle</h2>

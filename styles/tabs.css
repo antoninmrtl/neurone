@@ -129,3 +129,8 @@ html[data-dark] .hero-unit { color: #9f9dff; }
 html[data-dark] .unit.exam .unit-ico { color: #ffcc33; }
 .unit.exam.now .unit-ico { background: linear-gradient(135deg, #ffb800, var(--orange)); color: #fff; }
 .unit.exam.done .unit-ico { background: var(--green); color: #fff; }
+/* Choix de la voix */
+.voice-tip { font-size: 15px; }
+.voice-tip .rule { font-size: 15px; margin: 8px 0 0; }
+.voice .voice-check { color: var(--blue-text); }
+.voice .voice-play { color: var(--muted-fg); width: 18px; }

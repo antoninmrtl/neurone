@@ -1,8 +1,8 @@
 // Cache de l'app pour qu'elle s'ouvre même hors ligne. Réseau d'abord (mises à jour), cache en secours.
-const CACHE = "neurone-v12";
+const CACHE = "neurone-v14";
 const CDN = ["unpkg.com", "cdn.jsdelivr.net", "rsms.me"];
 const SHELL = ["./", "index.html", "manifest.webmanifest",
-  "assets/icons/apple-touch-icon.png", "assets/icons/icon-192.png", "assets/icons/icon-512.png", "src/core/course.js", "src/core/gemini.js", "src/core/memory.js", "src/core/speech.js", "src/core/store.js", "src/core/ui.js", "src/core/util.js", "src/data/english-a2-verbs.js", "src/data/english-a2.js", "src/data/english-b1.js", "src/data/english-b2.js", "src/data/english.js", "src/lesson/exercises.js", "src/lesson/plan.js", "src/lesson/player.js", "src/main.js", "src/tabs/path.js", "src/tabs/settings.js", "src/tabs/talk.js", "src/tabs/today.js", "src/tabs/words.js", "styles/base.css", "styles/lesson.css", "styles/tabs.css"];
+  "assets/icons/apple-touch-icon.png", "assets/icons/icon-192.png", "assets/icons/icon-512.png", "src/core/course.js", "src/core/gemini.js", "src/core/memory.js", "src/core/sound.js", "src/core/speech.js", "src/core/store.js", "src/core/ui.js", "src/core/util.js", "src/data/english-a2-aux.js", "src/data/english-a2-verbs.js", "src/data/english-a2.js", "src/data/english-b1.js", "src/data/english-b2.js", "src/data/english.js", "src/lesson/exercises.js", "src/lesson/plan.js", "src/lesson/player.js", "src/main.js", "src/tabs/path.js", "src/tabs/settings.js", "src/tabs/talk.js", "src/tabs/today.js", "src/tabs/voices.js", "src/tabs/words.js", "styles/base.css", "styles/lesson.css", "styles/tabs.css"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: "reload" })))));

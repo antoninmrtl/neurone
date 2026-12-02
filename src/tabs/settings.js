@@ -1,7 +1,9 @@
-// Onglet « Réglages » : rythme, voix, apparence, clé Gemini, sauvegarde.
+// Onglet « Réglages » : voix, sons, apparence, clé Gemini, sauvegarde.
 import { $, $$, toast, refresh } from "../core/ui.js";
 import { state, save, exportBackup, importBackup, resetAll } from "../core/store.js";
-import { speak } from "../core/speech.js";
+import { speak, currentVoice, voiceLabel, onVoicesReady } from "../core/speech.js";
+import { feedback } from "../core/sound.js";
+import { openVoicePicker } from "./voices.js";
 import { words } from "../core/memory.js";
 
 const VERSION = "1.0";
@@ -12,17 +14,21 @@ const setSeg = (id, v) => $$(`#${id} button`).forEach((b) => b.classList.toggle(
 const onSeg = (id, fn) => $$(`#${id} button`).forEach((b) => (b.onclick = () => { fn(b.dataset.v); renderSettings(); }));
 
 export function renderSettings() {
-  setSeg("seg-accent", state.settings.accent); setSeg("seg-look", look());
+  setSeg("seg-look", look());
+  const v = currentVoice(); $("#voice-name").textContent = v ? `${voiceLabel(v).name} · ${voiceLabel(v).detail}` : "Voix de l'appareil";
   $("#set-slow").checked = state.settings.slow; $("#set-auto").checked = state.settings.autoSpeak;
+  $("#set-sounds").checked = state.settings.sounds; $("#set-haptics").checked = state.settings.haptics;
   $("#gemini-key").value = state.settings.geminiKey ? "••••••••••••" : "";
   $("#version").textContent = `Neurone ${VERSION} · ${words().length} mots · données gardées sur ce téléphone`;
 }
 
-onSeg("seg-accent", (v) => { state.settings.accent = v; save(); speak("Hello! How are you today?"); });
 onSeg("seg-look", (v) => { try { localStorage.setItem(LOOK_KEY, v); } catch {} applyLook(); });
-$("#set-slow").onchange = (e) => { state.settings.slow = e.target.checked; save(); };
+$("#voice-row").onclick = () => openVoicePicker(renderSettings);
+$("#set-slow").onchange = (e) => { state.settings.slow = e.target.checked; save(); speak("This is how fast I speak.", false); };
 $("#set-auto").onchange = (e) => { state.settings.autoSpeak = e.target.checked; save(); };
-$("#test-voice").onclick = () => speak("Hello! Let's learn some English today.");
+$("#set-sounds").onchange = (e) => { state.settings.sounds = e.target.checked; save(); if (e.target.checked) feedback("ok"); };
+$("#set-haptics").onchange = (e) => { state.settings.haptics = e.target.checked; save(); if (e.target.checked) feedback("ok"); };
+onVoicesReady(() => { if (!$("#tab-settings").classList.contains("hidden")) renderSettings(); });
 
 /** Applique Auto / Clair / Sombre. */
 export function applyLook() {
